@@ -702,8 +702,8 @@ const SIZES = {
 function makeComet(size, x, y, vx, vy, hue) {
   const d = SIZES[size], r = rand(d.r[0], d.r[1]) * (W > 700 ? 1.15 : 1);
   hue = hue ?? pick(COMET_HUES);
-  const sp = 1 + (level - 1) * .07;
-  const c = { size, x, y, r, hue, hp: d.hp * (1 + (level - 1) * .1), vx: vx ?? rand(-40, 40), vy: vy ?? rand(d.v[0], d.v[1]) * sp,
+  const sp = 1 + (level - 1) * .09;
+  const c = { size, x, y, r, hue, hp: d.hp * (1 + (level - 1) * .14), vx: vx ?? rand(-40, 40), vy: vy ?? rand(d.v[0], d.v[1]) * sp,
     rot: rand(0, TAU), vr: rand(-1.6, 1.6), flash: 0, sprite: rockSprite(r, hue) };
   comets.push(c);
   return c;
@@ -746,7 +746,7 @@ function popup(x, y, text, hue, size) {
 }
 function spawnBoss() {
   const d = BOSSES[bossN % BOSSES.length], r = Math.max(70, Math.min(110, W * .2));
-  const hp = 220 * (1 + bossN * .5);
+  const hp = 260 * (1 + bossN * .6);
   boss = { size: 'L', boss: true, name: d.name.toUpperCase(), x: W / 2, y: -r - 20, r, hue: d.hue, hp, maxHp: hp,
     vx: 0, vy: 0, rot: 0, vr: .35, flash: 0, t: 0, atkT: 2.5, atk: 0, sprite: rockSprite(r, d.hue) };
   comets.push(boss);
@@ -822,7 +822,7 @@ function killComet(c, noScore) {
     const upg = !loot && powerups.filter(p => p.kind === 'upgrade').length < 3 && Math.random() < (big ? .35 : mid ? .08 : .02) && lootUpgrade();
     if (loot) powerups.push({ kind: 'weapon', w: lootWeapon(), x: c.x, y: c.y, vy: 105, t: 0 });
     else if (upg) powerups.push({ kind: 'upgrade', u: upg, x: c.x, y: c.y, vy: 100, t: 0 });
-    else if (lives < 5 && Math.random() < (big ? .12 : mid ? .04 : .012)) powerups.push({ kind: 'life', x: c.x, y: c.y, vy: 95, t: 0 });
+    else if (lives < 5 && Math.random() < (big ? .08 : mid ? .025 : .008)) powerups.push({ kind: 'life', x: c.x, y: c.y, vy: 95, t: 0 });
   }
 }
 function shipHit(c) {
@@ -836,7 +836,7 @@ function shipHit(c) {
     sfx.shield();
     return;
   }
-  lives--; ship.inv = 2.2;
+  lives--; ship.inv = 1.8;
   if (!c.boss) killComet(c, true);
   explosionFx(ship.x, ship.y, 30, 190);
   shake = 26; flash = .6; flashHue = 0;
@@ -1049,7 +1049,7 @@ function update(dt) {
 
   if (playing) {
     elapsed += dt;
-    const nl = 1 + Math.floor(elapsed / 25);
+    const nl = 1 + Math.floor(elapsed / 22);
     if (nl > level) {
       level = nl; banner = { text: 'LEVEL ' + level, sub: 'Mehr Kometen!', t: 0, hue: 50 }; sfx.level();
       if (level >= 3 && level % 2 === 1 && !boss) bossT = 2.2;
@@ -1060,7 +1060,7 @@ function update(dt) {
 
   spawnT -= dt;
   if (spawnT <= 0) {
-    const rate = (playing ? Math.max(.28, 1.15 - level * .08) : 1.5) * (boss ? 2.2 : 1);
+    const rate = (playing ? Math.max(.22, 1.0 - level * .09) : 1.5) * (boss ? 1.8 : 1);
     spawnT = rate * rand(.6, 1.3);
     const r = Math.random();
     makeComet(r < .2 ? 'L' : r < .55 ? 'M' : 'S', rand(30, W - 30), -60);
